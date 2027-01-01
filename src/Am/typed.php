@@ -967,6 +967,11 @@ final class CallExternalApi extends AmParams
      *     Default : false
      * @param int|null $maxResponseSize The most bytes of the answer : 64 MB when it is not given, 2 GB for a
      *     `download`.
+     * @param bool|null $onlyPublicAddresses The address has to be on the internet : for one somebody typed (a
+     *     webhook, a domain). The server looks it up once and refuses it when it leads to the machine itself, to a
+     *     private network or to the metadata of a cloud, and so does each redirect which is followed. The error
+     *     says no more than that.
+     *     Default : false
      * @param array<string, mixed> $other Any other key the API takes, as it is : a key which has no argument
      *     here.
      */
@@ -991,6 +996,7 @@ final class CallExternalApi extends AmParams
         ?bool $throwOnError = null,
         ?bool $allowFailure = null,
         ?int $maxResponseSize = null,
+        ?bool $onlyPublicAddresses = null,
         array $other = [],
     )
     {
@@ -1014,6 +1020,7 @@ final class CallExternalApi extends AmParams
         $this->put('throwOnError', $throwOnError);
         $this->put('allowFailure', $allowFailure);
         $this->put('maxResponseSize', $maxResponseSize);
+        $this->put('onlyPublicAddresses', $onlyPublicAddresses);
         $this->more($other);
     }
 }
@@ -5213,6 +5220,11 @@ final class AmSystem extends AmPart
      *     Default : false
      * @param int|null $maxResponseSize The most bytes of the answer : 64 MB when it is not given, 2 GB for a
      *     `download`.
+     * @param bool|null $onlyPublicAddresses The address has to be on the internet : for one somebody typed (a
+     *     webhook, a domain). The server looks it up once and refuses it when it leads to the machine itself, to a
+     *     private network or to the metadata of a cloud, and so does each redirect which is followed. The error
+     *     says no more than that.
+     *     Default : false
      * @param array<string, mixed> $other Any other key the API takes, as it is : a key which has no argument
      *     here.
      * @return ExternalApiResponse
@@ -5238,13 +5250,14 @@ final class AmSystem extends AmPart
         ?bool $throwOnError = null,
         ?bool $allowFailure = null,
         ?int $maxResponseSize = null,
+        ?bool $onlyPublicAddresses = null,
         array $other = [],
     ): ExternalApiResponse
     {
         $asked = new CallExternalApi(
             $url, $method, $timeout, $body, $queryParams, $headers, $id, $preProcess, $postProcess, $pathParams,
             $queryArrayFormat, $bodyType, $auth, $responseType, $download, $followRedirects, $retry, $throwOnError,
-            $allowFailure, $maxResponseSize, $other,
+            $allowFailure, $maxResponseSize, $onlyPublicAddresses, $other,
         );
         return ExternalApiResponse::of($this->link->call('system.callExternalApi', [$asked]));
     }
@@ -6068,6 +6081,7 @@ final class AmSystemFull extends AmPart
      * @param bool|null $throwOnError
      * @param bool|null $allowFailure
      * @param int|null $maxResponseSize
+     * @param bool|null $onlyPublicAddresses
      * @param array<string, mixed> $other
      * @return ApiResponse<ExternalApiResponse>
      */
@@ -6092,13 +6106,14 @@ final class AmSystemFull extends AmPart
         ?bool $throwOnError = null,
         ?bool $allowFailure = null,
         ?int $maxResponseSize = null,
+        ?bool $onlyPublicAddresses = null,
         array $other = [],
     ): ApiResponse
     {
         $asked = new CallExternalApi(
             $url, $method, $timeout, $body, $queryParams, $headers, $id, $preProcess, $postProcess, $pathParams,
             $queryArrayFormat, $bodyType, $auth, $responseType, $download, $followRedirects, $retry, $throwOnError,
-            $allowFailure, $maxResponseSize, $other,
+            $allowFailure, $maxResponseSize, $onlyPublicAddresses, $other,
         );
         return ApiResponse::of($this->link->call('system.callExternalApi', [$asked, AM_FULL]), ExternalApiResponse::of(...));
     }
